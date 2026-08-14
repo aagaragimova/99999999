@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Back to School — 3 Level Game</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;font-family:Arial,sans-serif;background:transparent}
+.introScreen{position:absolute;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;background:transparent}
+.introPanel,.transitionPanel,.finalPanel{width:min(650px,88%);padding:38px 42px;border-radius:32px;background:rgba(255,255,255,.93);box-shadow:0 16px 45px rgba(50,70,80,.18);border:3px solid rgba(255,255,255,.8);text-align:center}
+.introEmoji{font-size:76px;animation:bounce .8s ease infinite alternate}
+.introKicker{margin-top:4px;font-size:16px;letter-spacing:4px;font-weight:900;color:#7b9f87}
+.introPanel h1{margin:5px 0 8px;font-size:clamp(38px,6vw,62px);font-weight:900;color:#34495e}
+.introPanel p{margin:0 0 28px;font-size:clamp(18px,3vw,25px);font-weight:700;color:#52616b}
+.introButton{padding:17px 38px;border:0;border-radius:20px;background:#7b9f87;color:#fff;font-size:22px;font-weight:900;cursor:pointer;box-shadow:0 7px 0 #5f806b;transition:.2s}
+.introButton:hover{transform:translateY(-5px)}
+.game{width:100%;height:100vh;position:relative;display:flex;flex-direction:column;align-items:center}
+.top{width:92%;max-width:1100px;display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+.level{background:#fff;padding:10px 23px;border-radius:20px;font-size:17px;font-weight:800;color:#52705c;box-shadow:0 5px 12px #0002}.progress{font-size:17px;font-weight:800;color:#52616b}
+.title{margin-top:3px;font-size:clamp(28px,4vw,45px);font-weight:900;color:#34495e;text-align:center}
+.instruction{margin-top:9px;background:#fff;padding:14px 30px;border-radius:20px;font-size:clamp(18px,2.8vw,27px);font-weight:800;color:#3d5266;text-align:center;box-shadow:0 7px 16px #0002;max-width:78%;min-height:58px;display:flex;align-items:center;justify-content:center}
+.cards{width:min(720px,69%);display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:30px;margin-left:170px;z-index:2}
+.card{width:100%;aspect-ratio:1;background:#fff;border-radius:22px;display:flex;justify-content:center;align-items:center;cursor:pointer;box-shadow:0 7px 0 #d8d8d8,0 12px 20px #0002;transition:.2s}.card:hover{transform:translateY(-7px) rotate(2deg)}.card img{width:80%;height:80%;object-fit:contain;pointer-events:none}
+.message{height:40px;margin-top:14px;font-size:22px;font-weight:800}.correct{color:#4c9a61}.wrong{color:#e25c5c}
+.backpack{position:absolute;left:2%;bottom:4%;width:270px;z-index:5;filter:drop-shadow(0 14px 16px #0003)}.backpack img{width:100%;display:block}
+.flying{position:fixed!important;z-index:20;pointer-events:none;object-fit:contain;transition:left .8s cubic-bezier(.2,.8,.3,1),top .8s cubic-bezier(.2,.8,.3,1),width .8s ease,height .8s ease,transform .8s ease,opacity .8s ease}
+.levelScreen,.final{position:absolute;inset:0;background:transparent;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center;z-index:100}.transitionPanel .emoji{font-size:75px;margin-bottom:10px;animation:bounce .8s ease infinite alternate}.levelScreen h1{margin:0;font-size:clamp(38px,7vw,65px);color:#52705c}.levelScreen p{font-size:clamp(20px,3vw,28px);color:#52616b;margin:15px 20px 30px}
+.nextLevel,.start{padding:17px 38px;border:0;border-radius:20px;background:#7b9f87;color:#fff;font-size:22px;font-weight:900;cursor:pointer;box-shadow:0 7px 0 #5f806b;transition:.2s}.nextLevel:hover,.start:hover{transform:translateY(-5px)}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-12px)}}.final{z-index:200;background:transparent}.final h1{font-size:clamp(42px,8vw,75px);color:#4d8b62;margin:0;animation:pop .7s ease}.final p{font-size:25px;color:#52616b}.start{margin-top:25px;font-size:21px}@keyframes pop{0%{transform:scale(.5)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.confetti{position:fixed;width:10px;height:18px;top:-20px;animation:fall 3s linear forwards;z-index:300}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(max-width:700px){.cards{width:74%;gap:8px;margin-left:85px}.card{border-radius:15px}.card img{width:78%;height:78%}.backpack{width:115px;left:1%;bottom:3%}.instruction{max-width:94%;padding:12px 18px}}
+</style>
+</head>
+<body>
+<div class="introScreen" id="introScreen">
+  <div class="introPanel">
+    <div class="introEmoji">🎒✨</div>
+    <div class="introKicker">BACK TO SCHOOL</div>
+    <h1>School Challenge</h1>
+    <p>Can you find all the school things?</p>
+    <button class="introButton" onclick="startQuiz()">START QUIZ →</button>
+  </div>
+</div>
+
+<div class="game" id="game"><div class="top"><div class="level" id="level">LEVEL 1</div><div class="progress" id="progress">1 / 5</div></div><div class="title">🎒 BACK TO SCHOOL</div><div class="instruction" id="instruction">Put a pencil inside!</div><div class="cards" id="cards"></div><div class="message" id="message"></div><div class="backpack" id="backpack"><img src="https://i.ibb.co/0y5zm5Gr/1.png" alt="backpack"></div></div>
+<div class="levelScreen" id="level2Screen">
+  <div class="transitionPanel">
+    <div class="emoji">🎒✨</div><h1>GREAT JOB!</h1>
+    <p>You completed Level 1!<br>Now let's test your knowledge.</p>
+    <button class="nextLevel" onclick="goToLevel(2)">LEVEL 2 →</button>
+  </div>
+</div>
+<div class="levelScreen" id="level3Screen">
+  <div class="transitionPanel">
+    <div class="emoji">⭐🎒⭐</div><h1>AMAZING!</h1>
+    <p>You completed Level 2!<br>Are you ready for the School Challenge?</p>
+    <button class="nextLevel" onclick="goToLevel(3)">LEVEL 3 →</button>
+  </div>
+</div>
+<div class="final" id="final">
+  <div class="finalPanel">
+    <h1>🌟 WELL DONE! 🌟</h1><p>You completed all 3 levels!</p>
+    <button class="start" onclick="startGame()">↻ START AGAIN</button>
+  </div>
+</div>
+<script>
+let audioContext;
+document.getElementById("game").style.visibility="hidden";
+function initAudio(){if(!audioContext)audioContext=new(window.AudioContext||window.webkitAudioContext)();if(audioContext.state==="suspended")audioContext.resume()}
+function tone(f,d,t="sine",v=.12,delay=0){if(!audioContext)return;let o=audioContext.createOscillator(),g=audioContext.createGain();o.type=t;o.frequency.setValueAtTime(f,audioContext.currentTime+delay);g.gain.setValueAtTime(0,audioContext.currentTime+delay);g.gain.linearRampToValueAtTime(v,audioContext.currentTime+delay+.01);g.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+delay+d);o.connect(g);g.connect(audioContext.destination);o.start(audioContext.currentTime+delay);o.stop(audioContext.currentTime+delay+d+.05)}
+function playStartSound(){initAudio();tone(523,.12);tone(659,.12,"sine",.1,.1)}function playCorrectSound(){initAudio();tone(523,.13);tone(659,.13,"sine",.12,.1);tone(784,.22,"sine",.14,.2)}function playWrongSound(){initAudio();tone(180,.18,"sawtooth",.07);tone(130,.25,"sawtooth",.06,.1)}
+function playWhoosh(){initAudio();let o=audioContext.createOscillator(),g=audioContext.createGain();o.frequency.setValueAtTime(180,audioContext.currentTime);o.frequency.exponentialRampToValueAtTime(700,audioContext.currentTime+.45);g.gain.setValueAtTime(.001,audioContext.currentTime);g.gain.exponentialRampToValueAtTime(.08,audioContext.currentTime+.08);g.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.45);o.connect(g);g.connect(audioContext.destination);o.start();o.stop(audioContext.currentTime+.5)}
+function playLevelUpSound(){initAudio();tone(523,.15);tone(659,.15,"sine",.11,.12);tone(784,.15,"sine",.12,.24);tone(1047,.35,"sine",.14,.36)}
+function playFinalSound(){initAudio();tone(523,.15);tone(659,.15,"sine",.12,.12);tone(784,.15,"sine",.13,.24);tone(1047,.2,"sine",.14,.36);tone(1319,.4,"sine",.15,.52)}
+const items={pencil:"https://i.ibb.co/TBWPGdz2/1.png",eraser:"https://i.ibb.co/ccSjNzrX/2.png",ruler:"https://i.ibb.co/3Zdgzmg/3.png",pencilCase:"https://i.ibb.co/b551Fwdc/4.png",book:"https://i.ibb.co/0Rwx48CM/6.png"};
+const distractors=["https://i.ibb.co/hFCYPdF4/1.png","https://i.ibb.co/Swt7vj9R/2.png","https://i.ibb.co/0jDH4ySw/3.png","https://i.ibb.co/TqBdZnYW/4.png","https://i.ibb.co/C5X9zcq9/2.png","https://i.ibb.co/XrbjFt79/3.png","https://i.ibb.co/fVgwR1VC/4.png","https://i.ibb.co/W4W0vgnh/5.png"];
+const levels=[
+[{a:"pencil",t:"Put a pencil inside!"},{a:"eraser",t:"Put an eraser inside!"},{a:"ruler",t:"Put a ruler inside!"},{a:"pencilCase",t:"Put a pencil case inside!"},{a:"book",t:"Put a book inside!"}],
+[{a:"pencil",t:"You can use it to draw."},{a:"eraser",t:"You can use it to erase."},{a:"ruler",t:"You can use it to measure things."},{a:"pencilCase",t:"You can keep your pencils in it."},{a:"book",t:"You can read it."}],
+[{a:"pencil",t:"You need to write your name. What do you need?"},{a:"eraser",t:"Oh no! You made a mistake. What do you need?"},{a:"ruler",t:"You want to draw a straight line. What do you need?"},{a:"pencilCase",t:"You need to keep your pencils somewhere. What do you need?"},{a:"book",t:"You want to read a story. What do you need?"}]
+];
+let level=1,q=0,questions=[],locked=false;
+const shuffle=a=>a.sort(()=>Math.random()-.5);
+function createQuestions(){questions=shuffle([...levels[level-1]])}
+function showQuestion(){locked=false;let x=questions[q];document.getElementById("instruction").textContent=x.t;document.getElementById("progress").textContent=`${q+1} / 5`;document.getElementById("message").textContent="";let c=document.getElementById("cards");c.innerHTML="";let opts=shuffle([{ok:true,img:items[x.a]},{ok:false,img:distractors[Math.floor(Math.random()*distractors.length)]},{ok:false,img:distractors[Math.floor(Math.random()*distractors.length)]},{ok:false,img:distractors[Math.floor(Math.random()*distractors.length)]}]);opts.forEach(o=>{let card=document.createElement("div");card.className="card";card.innerHTML=`<img src="${o.img}">`;card.onclick=()=>check(card,o.ok,o.img);c.appendChild(card)})}
+function check(card,ok,img){if(locked)return;if(!ok){playWrongSound();let m=document.getElementById("message");m.textContent="❌ Try again!";m.className="message wrong";card.animate([{transform:"translateX(0)"},{transform:"translateX(-12px)"},{transform:"translateX(12px)"},{transform:"translateX(0)"}],{duration:350});return}locked=true;playCorrectSound();let m=document.getElementById("message");m.textContent="✨ Great job!";m.className="message correct";let r=card.getBoundingClientRect(),b=document.getElementById("backpack").getBoundingClientRect(),f=document.createElement("img");f.src=img;f.className="flying";f.style.cssText+=`left:${r.left}px;top:${r.top}px;width:${r.width*.8}px;height:${r.height*.8}px`;document.body.appendChild(f);card.style.visibility="hidden";setTimeout(playWhoosh,100);requestAnimationFrame(()=>{f.style.left=b.right+12+"px";f.style.top=b.top+b.height*.35+"px";f.style.width=r.width*.35+"px";f.style.height=r.height*.35+"px";f.style.transform="rotate(-15deg)";f.style.opacity="0"});setTimeout(()=>{f.remove();q++;if(q>=5){if(level===1)document.getElementById("level2Screen").style.display="flex";else if(level===2)document.getElementById("level3Screen").style.display="flex";else showFinal();if(level<3)playLevelUpSound()}else showQuestion()},900)}
+function goToLevel(n){initAudio();level=n;q=0;document.querySelectorAll(".levelScreen").forEach(x=>x.style.display="none");document.getElementById("level").textContent=`LEVEL ${n}`;createQuestions();showQuestion()}
+function showFinal(){document.getElementById("final").style.display="flex";playFinalSound();for(let i=0;i<70;i++){let p=document.createElement("div");p.className="confetti";p.style.left=Math.random()*100+"%";p.style.animationDelay=Math.random()*1.5+"s";p.style.background=`hsl(${Math.random()*360},80%,65%)`;document.body.appendChild(p);setTimeout(()=>p.remove(),4000)}}
+function startQuiz(){initAudio();playStartSound();document.getElementById("introScreen").style.display="none";document.getElementById("game").style.visibility="visible";createQuestions();showQuestion()}
+function startGame(){initAudio();playStartSound();document.getElementById("introScreen").style.display="none";document.getElementById("game").style.visibility="visible";level=1;q=0;document.getElementById("final").style.display="none";document.querySelectorAll(".levelScreen").forEach(x=>x.style.display="none");document.getElementById("level").textContent="LEVEL 1";createQuestions();showQuestion()}
+createQuestions();showQuestion();document.addEventListener("click",initAudio,{once:true});
+</script>
+</body>
+</html>
